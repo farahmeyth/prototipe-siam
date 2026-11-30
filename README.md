@@ -26,6 +26,8 @@ node tools/cek-tugas.mjs   # memeriksa skenario tugas T2/T3 pada kedua dataset
 | 8 | Tanpa kotak saran kelas lain | PU-04 | Tidak ada. |
 | 9 | Tanpa keterangan saat tombol nonaktif ditekan | PU-02 | Tidak ada (tombol nonaktif tidak bereaksi). |
 
+Setiap kali **Tambah KRS** dibuka, kartu pencarian dimulai dari kosong (kolom Kode atau Nama MK, filter Hari, dan hasil pencarian sebelumnya dihapus).
+
 Tidak berubah dari replika: tata letak, sidebar, kartu ringkasan, pop up konfirmasi SweetAlert2 ("Anda Yakin Menambahkan MK - … pada KRS anda?", Ikuti/Cancel), toast simple-notify, bar kuota. Kegagalan karena kuota penuh, mata kuliah sudah diambil, atau melebihi SKS maksimum tetap memakai toast generik "MK Gagal Ditambahkan di KRS" (perbaikan co-design hanya mencakup bentrok).
 
 ## Dataset dan tugas evaluasi pembanding

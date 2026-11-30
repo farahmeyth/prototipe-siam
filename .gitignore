@@ -3,3 +3,9 @@ dist
 referensi
 .claude
 *.docx
+Partisipan/
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.m4a

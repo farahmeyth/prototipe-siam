@@ -107,6 +107,16 @@ export default function KrsPage() {
     })
   }
 
+  // Setiap kali kartu pencarian dibuka, pencarian dimulai dari kosong (tanpa sisa pencarian sebelumnya).
+  const bukaPenawaran = () => {
+    setFilter({ hari: 'x', lintas: '0', kode: '' })
+    setPilihKode(null)
+    setSaranBuka(false)
+    setAktif(0)
+    setTawar([])
+    setShowSelect(true)
+  }
+
   const getKrsTawar = async () => {
     setSaranBuka(false)
     setLoading(true)
@@ -199,7 +209,7 @@ export default function KrsPage() {
               <button className="btn btn-info btn-sm" onClick={() => toast('Fitur unduh tidak tersedia pada prototipe penelitian', 'warning')}>
                 Download
               </button>{' '}
-              <button className="btn btn-label-primary btn-sm" onClick={() => setShowSelect(true)}>
+              <button className="btn btn-label-primary btn-sm" onClick={bukaPenawaran}>
                 <i className="fa-regular fa-square-plus me-1" /> Tambah KRS
               </button>
             </div>
