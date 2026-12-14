@@ -183,7 +183,8 @@ h5 { font-size: 18px; line-height: 28px; }
 /* kelas bentrok: baris merah, keterangan, tombol Tambah nonaktif */
 .table > tbody > tr.baris-bentrok > td { background-color: #ffe2e3 !important; }
 .ket-bentrok { color: #dc3545; font-size: 13px; font-weight: 500; line-height: 17px; margin-top: 2px; }
-.petunjuk-bentrok { color: #6c757d; font-size: 12.5px; line-height: 16px; margin-top: 2px; }
+.btn.btn-ganti { font-size: 12px; line-height: 15px; white-space: normal; background: #fff !important; color: #b02a37 !important; border: 1px solid #b02a37 !important; font-weight: 600; }
+.btn.btn-ganti:hover { background: #b02a37 !important; color: #fff !important; }
 .ringkas-krs { background: #f4f5f7; border-radius: 6px; padding: 8px 12px; font-size: 13.5px; }
 .ringkas-krs ul { margin: 4px 0 0; padding-left: 18px; }
 .ringkas-krs li.krs-bentrok { background: #fff4e5; border-radius: 4px; }

@@ -26,9 +26,9 @@ const STATS = [
 //     tanpa kotak saran kelas lain.
 // VERSI FINAL (cabang final-he2): menerapkan tiga temuan Heuristic Evaluation putaran 2 (HE2-01 sampai HE2-03)
 // setelah seluruh pengujian selesai. Versi yang diuji pada partisipan ada pada tag v1-diuji.
-//  6. HE2-01: di bawah keterangan bentrok ada petunjuk singkat ("Pilih kelas lain, atau ganti kelas yang
-//     bentrok di KRS"), dan item KRS yang menyebabkan bentrok disorot pada ringkasan "Sudah di KRS Anda"
-//     (warna lembut untuk semua yang bentrok, merah saat baris bentrok ditunjuk). Tanpa rekomendasi kelas;
+//  6. HE2-01: pada baris kelas yang bentrok dengan tepat satu item KRS ada tombol "Ganti [mata kuliah yang bentrok]"
+//     yang menghapus item itu dan menambahkan kelas ini dalam satu langkah (dengan konfirmasi yang menyebut keduanya);
+//     item KRS yang bentrok juga disorot pada ringkasan "Sudah di KRS Anda". Tanpa rekomendasi kelas;
 //  7. HE2-02: ringkasan mata kuliah yang sudah ada di KRS ditampilkan di atas tabel penawaran;
 //  8. HE2-03: teks konfirmasi menambah menyebut mata kuliah, kelas, dan jadwal, dengan tombol Tambahkan / Batal.
 export default function KrsPage() {
@@ -167,6 +167,43 @@ export default function KrsPage() {
     setBaru(kelas.key) // baris baru disorot
     setLoading(false)
     setShowSelect(false) // kembali ke KRS
+  }
+
+  // HE2-01: mengganti kelas yang bentrok dengan kelas ini dalam satu langkah (hapus yang lama, tambah yang baru).
+  const onGanti = async (kelas, lama) => {
+    const res = await Swal.fire({
+      title: 'Ganti ' + lama.nama + ' (Kelas ' + lama.kelas + ') dengan ' + kelas.nama + ' (Kelas ' + kelas.kelas + ')?',
+      text: lama.nama + ' (Kelas ' + lama.kelas + ') akan dihapus dari KRS. ' + kelas.nama + ' (Kelas ' + kelas.kelas + ') ditambahkan: ' + jadwalTeks(kelas),
+      showCancelButton: true,
+      reverseButtons: true,
+      confirmButtonText: 'Ganti',
+      cancelButtonText: 'Batal',
+    })
+    if (!res.isConfirmed) return
+    setLoading(true)
+    await sleep(700)
+    const sisa = krsRef.current.filter((k) => k.key !== lama.key)
+    const total = sisa.reduce((a, k) => a + k.sks, 0)
+    const gagal =
+      sisa.some((k) => k.kode === kelas.kode) ||
+      pesertaRef.current[kelas.key] >= kelas.max ||
+      total + kelas.sks > MAHASISWA.sksMaks ||
+      bentrok(kelas, sisa)
+    if (gagal) {
+      toast('MK Gagal Diganti di KRS', 'error') // KRS tidak berubah
+      setLoading(false)
+      return
+    }
+    setKrs([...sisa, kelas])
+    setPeserta({
+      ...pesertaRef.current,
+      [lama.key]: pesertaRef.current[lama.key] - 1,
+      [kelas.key]: pesertaRef.current[kelas.key] + 1,
+    })
+    toast('MK Berhasil Diganti di KRS', 'success')
+    setBaru(kelas.key)
+    setLoading(false)
+    setShowSelect(false)
   }
 
   const onHapus = async (kelas) => {
@@ -427,11 +464,6 @@ export default function KrsPage() {
                             Bentrok dengan {lawan.map((k) => `${k.nama} (${k.kelas})`).join(', ')}
                           </div>
                         )}
-                        {adaBentrok && (
-                          <div className="petunjuk-bentrok">
-                            Pilih kelas lain, atau ganti kelas yang bentrok di KRS.
-                          </div>
-                        )}
                       </td>
                       <td>{kelas.kode}</td>
                       <td>
@@ -457,6 +489,13 @@ export default function KrsPage() {
                         <button className="btn btn-primary btn-sm" disabled={adaBentrok} onClick={() => onTambah(kelas)}>
                           <i className="fa fa-plus me-1" />Tambah
                         </button>
+                        {lawan.length === 1 && (
+                          <div className="mt-1">
+                            <button className="btn btn-sm btn-ganti" onClick={() => onGanti(kelas, lawan[0])}>
+                              <i className="fa fa-right-left me-1" />Ganti {lawan[0].nama} ({lawan[0].kelas})
+                            </button>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   )
