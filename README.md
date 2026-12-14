@@ -64,4 +64,4 @@ Hasil `node tools/cek-tugas.mjs`: seluruh pemeriksaan lulus untuk kedua dataset 
 ## Versi
 
 - **v1-diuji** (tag, commit `1be62e5`, cabang `main`): versi yang dipakai pada seluruh pengujian (evaluasi validasi dan evaluasi komparatif).
-- **final-he2** (cabang): versi final setelah menerapkan tiga temuan Heuristic Evaluation putaran 2 (HE2-01 petunjuk saat bentrok, HE2-02 ringkasan KRS saat memilih kelas, HE2-03 teks konfirmasi). Versi ini tidak diuji ulang pada partisipan.
+- **final-he2** (cabang): versi final setelah menerapkan tiga temuan Heuristic Evaluation putaran 2 (HE2-01 petunjuk singkat saat bentrok dan penyorotan item KRS yang bentrok, HE2-02 ringkasan KRS saat memilih kelas, HE2-03 teks konfirmasi). Versi ini tidak diuji ulang pada partisipan.

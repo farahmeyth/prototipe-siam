@@ -26,8 +26,9 @@ const STATS = [
 //     tanpa kotak saran kelas lain.
 // VERSI FINAL (cabang final-he2): menerapkan tiga temuan Heuristic Evaluation putaran 2 (HE2-01 sampai HE2-03)
 // setelah seluruh pengujian selesai. Versi yang diuji pada partisipan ada pada tag v1-diuji.
-//  6. HE2-01: di bawah keterangan bentrok ada petunjuk dua jalan keluar (pilih kelas lain atau ganti kelas
-//     mata kuliah yang bentrok), berupa teks tetap tanpa daftar rekomendasi kelas;
+//  6. HE2-01: di bawah keterangan bentrok ada petunjuk singkat ("Pilih kelas lain, atau ganti kelas yang
+//     bentrok di KRS"), dan item KRS yang menyebabkan bentrok disorot pada ringkasan "Sudah di KRS Anda"
+//     (warna lembut untuk semua yang bentrok, merah saat baris bentrok ditunjuk). Tanpa rekomendasi kelas;
 //  7. HE2-02: ringkasan mata kuliah yang sudah ada di KRS ditampilkan di atas tabel penawaran;
 //  8. HE2-03: teks konfirmasi menambah menyebut mata kuliah, kelas, dan jadwal, dengan tombol Tambahkan / Batal.
 export default function KrsPage() {
@@ -60,6 +61,7 @@ export default function KrsPage() {
   const [aktif, setAktif] = useState(0)
   const [tawar, setTawar] = useState([])
   const [loading, setLoading] = useState(false)
+  const [sorot, setSorot] = useState([]) // key item KRS yang bentrok dengan baris yang sedang ditunjuk
   const [baru, setBaru] = useState(null) // key kelas yang baru ditambahkan (baris disorot pada KRS)
 
   const krsRef = useRef(krs)
@@ -131,6 +133,9 @@ export default function KrsPage() {
     setTawar(cari(filter, pilihKode))
     setLoading(false)
   }
+
+  // item KRS yang bentrok dengan salah satu kelas yang sedang ditampilkan (HE2-01)
+  const bentrokKeys = new Set(tawar.flatMap((kelas) => bentrokDengan(kelas, krs).map((k) => k.key)))
 
   const onTambah = async (kelas) => {
     const res = await Swal.fire({
@@ -380,7 +385,10 @@ export default function KrsPage() {
               ) : (
                 <ul>
                   {krs.map((k) => (
-                    <li key={k.key}>{k.nama} (Kelas {k.kelas}) - {jadwalTeks(k)}</li>
+                    <li key={k.key} className={sorot.includes(k.key) ? 'krs-sorot' : bentrokKeys.has(k.key) ? 'krs-bentrok' : ''}>
+                      {k.nama} (Kelas {k.kelas}) - {jadwalTeks(k)}
+                      {bentrokKeys.has(k.key) && <span className="lencana-bentrok">bentrok dengan kelas di bawah</span>}
+                    </li>
                   ))}
                 </ul>
               )}
@@ -406,7 +414,12 @@ export default function KrsPage() {
                   const lawan = bentrokDengan(kelas, krs)
                   const adaBentrok = lawan.length > 0
                   return (
-                    <tr key={kelas.key} className={adaBentrok ? 'baris-bentrok' : ''}>
+                    <tr
+                      key={kelas.key}
+                      className={adaBentrok ? 'baris-bentrok' : ''}
+                      onMouseEnter={() => adaBentrok && setSorot(lawan.map((k) => k.key))}
+                      onMouseLeave={() => setSorot([])}
+                    >
                       <td>
                         <div className="fw-bold">{kelas.nama}</div>
                         {adaBentrok && (
@@ -416,7 +429,7 @@ export default function KrsPage() {
                         )}
                         {adaBentrok && (
                           <div className="petunjuk-bentrok">
-                            Pilih kelas lain dari mata kuliah ini, atau ganti kelas {lawan.map((k) => k.nama).join(', ')} di KRS.
+                            Pilih kelas lain, atau ganti kelas yang bentrok di KRS.
                           </div>
                         )}
                       </td>
