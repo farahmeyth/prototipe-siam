@@ -6,6 +6,7 @@ import { bentrok, bentrokDengan, jam, keyOf, progressClass } from '../logic.js'
 
 const toast = (title, status) => new Notify({ title, status })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const jadwalTeks = (kelas) => kelas.sesi.map((s) => `${s.hari}, ${s.mulai} - ${s.selesai}`).join('; ')
 
 const STATS = [
   ['primary', 'sksMaks', 'SKS Maksimum'],
@@ -22,7 +23,13 @@ const STATS = [
 //  3. kolom Jadwal (hari dan jam) pada KRS, di antara kolom Kelas dan SKS;
 //  4. setelah berhasil menambah, tampilan kembali ke KRS dan baris yang baru ditambahkan disorot;
 //  5. kelas yang bentrok ditandai merah ("Bentrok dengan ..."), tombol Tambah nonaktif,
-//     tanpa kotak saran kelas lain dan tanpa keterangan tambahan.
+//     tanpa kotak saran kelas lain.
+// VERSI FINAL (cabang final-he2): menerapkan tiga temuan Heuristic Evaluation putaran 2 (HE2-01 sampai HE2-03)
+// setelah seluruh pengujian selesai. Versi yang diuji pada partisipan ada pada tag v1-diuji.
+//  6. HE2-01: di bawah keterangan bentrok ada petunjuk dua jalan keluar (pilih kelas lain atau ganti kelas
+//     mata kuliah yang bentrok), berupa teks tetap tanpa daftar rekomendasi kelas;
+//  7. HE2-02: ringkasan mata kuliah yang sudah ada di KRS ditampilkan di atas tabel penawaran;
+//  8. HE2-03: teks konfirmasi menambah menyebut mata kuliah, kelas, dan jadwal, dengan tombol Tambahkan / Batal.
 export default function KrsPage() {
   // Prototipe dipakai pada evaluasi pembanding, jadi dataset bawaannya "pembanding"; ?set=awal untuk pemeriksaan.
   const setName = new URLSearchParams(window.location.search).get('set') === 'awal' ? 'awal' : 'pembanding'
@@ -127,10 +134,12 @@ export default function KrsPage() {
 
   const onTambah = async (kelas) => {
     const res = await Swal.fire({
-      title: 'Anda Yakin Menambahkan MK - ' + kelas.nama + ' pada KRS anda?',
+      title: 'Tambahkan MK - ' + kelas.nama + ' (Kelas ' + kelas.kelas + ') ke KRS?',
+      text: jadwalTeks(kelas),
       showCancelButton: true,
       reverseButtons: true,
-      confirmButtonText: 'Ikuti',
+      confirmButtonText: 'Tambahkan',
+      cancelButtonText: 'Batal',
     })
     if (!res.isConfirmed) return
     setLoading(true)
@@ -363,6 +372,20 @@ export default function KrsPage() {
             </div>
           </div>
           <div className="list-group" />
+          <div className="card-body pb-0">
+            <div className="ringkas-krs">
+              <strong>Sudah di KRS Anda:</strong>
+              {krs.length === 0 ? (
+                <span> belum ada mata kuliah</span>
+              ) : (
+                <ul>
+                  {krs.map((k) => (
+                    <li key={k.key}>{k.nama} (Kelas {k.kelas}) - {jadwalTeks(k)}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
           <div className="table-responsive card-body">
             <table className="table table-bordered table-striped table-sm">
               <thead className="table-light">
@@ -389,6 +412,11 @@ export default function KrsPage() {
                         {adaBentrok && (
                           <div className="ket-bentrok">
                             Bentrok dengan {lawan.map((k) => `${k.nama} (${k.kelas})`).join(', ')}
+                          </div>
+                        )}
+                        {adaBentrok && (
+                          <div className="petunjuk-bentrok">
+                            Pilih kelas lain dari mata kuliah ini, atau ganti kelas {lawan.map((k) => k.nama).join(', ')} di KRS.
                           </div>
                         )}
                       </td>
